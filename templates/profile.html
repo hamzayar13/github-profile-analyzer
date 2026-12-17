@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block title %}{{ user.username }} · GitHub Profile Analyzer{% endblock %}
+{% block content %}
+<section class="card profile">
+  <img src="{{ user.avatar_url }}" alt="{{ user.username }} avatar" class="avatar">
+  <div>
+    <h1>{{ user.name or user.username }}</h1>
+    <a href="{{ user.profile_url }}" target="_blank" rel="noopener">@{{ user.username }}</a>
+    {% if user.bio %}<p class="bio">{{ user.bio }}</p>{% endif %}
+  </div>
+</section>
+
+<section class="stats">
+  <div class="stat"><span>{{ "{:,}".format(user.public_repos) }}</span>Repositories</div>
+  <div class="stat"><span>{{ "{:,}".format(total_stars) }}</span>Total stars</div>
+  <div class="stat"><span>{{ "{:,}".format(user.followers) }}</span>Followers</div>
+  <div class="stat"><span>{{ "{:,}".format(user.following) }}</span>Following</div>
+</section>
+
+<div class="grid">
+  <section class="card">
+    <h2>Languages</h2>
+    {% if languages %}
+      {% for lang, count, pct in languages[:8] %}
+      <div class="lang">
+        <div class="lang-row"><strong>{{ lang }}</strong><span>{{ pct }}% · {{ count }} repo{{ 's' if count != 1 }}</span></div>
+        <div class="bar"><div style="width: {{ pct }}%"></div></div>
+      </div>
+      {% endfor %}
+    {% else %}
+      <p class="muted">No language data.</p>
+    {% endif %}
+  </section>
+
+  <section class="card">
+    <div class="repo-head">
+      <h2>Repositories ({{ repos|length }})</h2>
+      <form method="get">
+        <label>Sort:
+          <select name="sort" onchange="this.form.submit()">
+            {% for key, strategy in strategies.items() %}
+            <option value="{{ key }}" {% if key == current_sort %}selected{% endif %}>{{ strategy.label }}</option>
+            {% endfor %}
+          </select>
+        </label>
+        <noscript><button type="submit">Go</button></noscript>
+      </form>
+    </div>
+    {% for repo in repos %}
+    <article class="repo">
+      <a href="{{ repo.url }}" target="_blank" rel="noopener">{{ repo.name }}</a>
+      {% if repo.description %}<p>{{ repo.description }}</p>{% endif %}
+      <div class="meta">
+        {% if repo.language %}<span>{{ repo.language }}</span>{% endif %}
+        <span>★ {{ "{:,}".format(repo.stars) }}</span>
+        <span>⑂ {{ "{:,}".format(repo.forks) }}</span>
+        <span>Updated {{ repo.updated_at[:10] }}</span>
+      </div>
+    </article>
+    {% else %}
+      <p class="muted">This user has no public repositories.</p>
+    {% endfor %}
+  </section>
+</div>
+{% endblock %}
